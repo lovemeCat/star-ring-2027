@@ -12,6 +12,7 @@
 <link rel="preload" href="assets/09aa0497a4.js" as="script" />
 <link rel="preload" href="assets/a2c44cd7d3.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/77497ca28b.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/ec90933c7a.woff2" as="font" type="font/woff2" crossorigin />
 <style>
   /* Particle glyph fonts (all OFL, subsets in assets/). Chinese: Zhi Mang
      Xing 志莽行书 — heavy brush running script, full saturated strokes
@@ -65,6 +66,15 @@
     src: url("assets/c68a9d9b84.woff2") format("woff2");
     font-weight: 400; font-style: normal; font-display: swap;
     unicode-range: U+80F6,U+5ECA,U+5341,U+4E94,U+5E27,U+9996,U+5C3E,U+76F8,U+63A5,U+52A8,U+6001,U+58F0,U+70B9,U+6309,U+64AD,U+653E,U+6682,U+505C;
+  }
+  /* opening card （开音乐食用更美味 / 具体功能自己慢慢探索）: the 15
+     glyphs the v11 subset lacks （乐/美 already ride in v11), cut the
+     same unicode-range way so the card sets in brush script too */
+  @font-face {
+    font-family: "Zhi Mang Xing";
+    src: url("assets/ec90933c7a.woff2") format("woff2");
+    font-weight: 400; font-style: normal; font-display: swap;
+    unicode-range: U+4F53,U+5177,U+529F,U+5473,U+5DF1,U+5F00,U+6162,U+63A2,U+66F4,U+7528,U+7D22,U+80FD,U+81EA,U+97F3,U+98DF;
   }
   @font-face {
     font-family: "Parisienne";
@@ -419,6 +429,82 @@
     border: 1px solid rgba(216,185,120,.4); font-family: inherit;
   }
 
+  /* ---------- opening card: dark glass, gold hairline, all art type.
+     Sits over the still-scattered grains; START dismisses it, starts
+     the music and releases the opening convergence. ---------- */
+  #welcome {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background: radial-gradient(110% 85% at 62% 38%, rgba(18,26,50,.34), rgba(4,6,14,.62) 80%);
+    backdrop-filter: blur(6px) brightness(.72) saturate(.9);
+    -webkit-backdrop-filter: blur(6px) brightness(.72) saturate(.9);
+    opacity: 1; transition: opacity .55s ease;
+    animation: welcomeIn .5s ease both;
+  }
+  @keyframes welcomeIn { from { opacity: 0; } to { opacity: 1; } }
+  #welcome.bye { opacity: 0; pointer-events: none; }
+  .welcome-card {
+    position: relative; text-align: center;
+    width: min(580px, 88cqw);
+    padding: clamp(30px, 6cqh, 48px) clamp(24px, 5cqw, 52px) clamp(28px, 5.5cqh, 42px);
+    border: 1px solid rgba(216,185,120,.48); border-radius: 18px;
+    background: linear-gradient(160deg, rgba(24,29,50,.72), rgba(8,10,20,.8));
+    backdrop-filter: blur(16px) saturate(1.12);
+    -webkit-backdrop-filter: blur(16px) saturate(1.12);
+    box-shadow: 0 44px 110px rgba(0,0,0,.82), 0 0 64px rgba(216,185,120,.12),
+      inset 0 1px 0 rgba(255,255,255,.06);
+    animation: welcomePop .6s cubic-bezier(.22,1,.36,1) both;
+    transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .55s ease;
+  }
+  @keyframes welcomePop {
+    from { opacity: 0; transform: scale(.92) translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  #welcome.bye .welcome-card { opacity: 0; transform: scale(.96) translateY(-12px); }
+  .welcome-card::before { content: ""; position: absolute; inset: 8px; pointer-events: none;
+    border: 1px solid rgba(216,185,120,.18); border-radius: 12px; }
+  .welcome-line { margin: 0; font-family: var(--font-art); font-weight: 400;
+    font-size: clamp(27px, 4.4cqw, 42px); line-height: 1.5;
+    letter-spacing: .05em; --ls: .05em; color: #efe3c8; white-space: nowrap;
+    filter: drop-shadow(0 2px 16px rgba(0,0,0,.8)); }
+  .welcome-line + .welcome-line { margin-top: 6px;
+    font-size: clamp(23px, 3.7cqw, 35px); color: rgba(238,234,224,.88); }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .welcome-line .ch {
+      background: linear-gradient(180deg, #f7e7bc 0%, #e8c98d 55%, #cfa964 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    /* emoji keep their own colours: gradient-clipping one leaves a
+       featureless gold blob (JS marks them .emoji after splitting) */
+    .welcome-line .ch.emoji {
+      background: none; -webkit-background-clip: initial; background-clip: initial;
+      color: inherit;
+    }
+  }
+  #startBtn {
+    appearance: none; cursor: pointer; margin-top: clamp(22px, 4.5cqh, 34px);
+    padding: 2px 46px 12px; border-radius: 999px;
+    font-family: "Parisienne", "Snell Roundhand", cursive;
+    font-size: clamp(36px, 5cqw, 50px); line-height: 1.25; letter-spacing: .1em;
+    color: #e8c98d; background: rgba(216,185,120,.07);
+    border: 1px solid rgba(216,185,120,.58);
+    text-shadow: 0 2px 16px rgba(0,0,0,.75), 0 0 18px rgba(216,185,120,.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 10px 34px rgba(0,0,0,.5);
+    transition: background .3s, border-color .3s, box-shadow .3s, transform .3s;
+  }
+  #startBtn:hover, #startBtn:active {
+    background: rgba(216,185,120,.17); border-color: rgba(232,201,141,.85);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 10px 38px rgba(0,0,0,.5),
+      0 0 30px rgba(216,185,120,.28);
+  }
+  #startBtn:active { transform: scale(.97); }
+  #startBtn:focus-visible { outline: 2px solid rgba(232,201,141,.8); outline-offset: 4px; }
+  body.short .welcome-card { padding-top: 24px; padding-bottom: 22px; }
+  body.short .welcome-line { font-size: clamp(24px, 4cqw, 34px); }
+  body.short .welcome-line + .welcome-line { font-size: clamp(20px, 3.4cqw, 29px); }
+  body.short #startBtn { margin-top: 16px; font-size: clamp(32px, 4.4cqw, 42px); }
+
   #err { position: fixed; left: 12px; right: 12px; top: 64px; z-index: 30; display: none;
     padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.5; cursor: pointer;
     background: rgba(90,10,20,.92); color: #ffe2e2; }
@@ -590,7 +676,9 @@
   @media (prefers-reduced-motion: reduce) {
     .fcard .float, .ch, .live-badge i, #bgmBtn.playing svg { animation: none; }
     #fade, .intro, .intro-sub, .intro h1, .intro h1 .ch, .form-sub, .word-row,
-    .greeting, .word-row .name-script, .signature, .lb-card, #lightbox { transition: none; }
+    .greeting, .word-row .name-script, .signature, .lb-card, #lightbox,
+    #welcome, .welcome-card, #startBtn { transition: none; }
+    #welcome, .welcome-card { animation: none; }
   }
 </style>
 </head>
@@ -641,6 +729,14 @@
   </div>
 </div>
 <div id="fade"></div>
+
+<div id="welcome" role="dialog" aria-modal="true" aria-label="开场提示">
+  <div class="welcome-card">
+    <p class="welcome-line" id="welcomeLine1">开音乐食用更美味😋</p>
+    <p class="welcome-line" id="welcomeLine2">具体功能自己慢慢探索~😼</p>
+    <button type="button" id="startBtn">START</button>
+  </div>
+</div>
 
 <div id="err"></div>
 </div>
@@ -752,6 +848,11 @@
      Visit sequence (FORM_ORDER) puts the group photo before the text
      finale: 星环 -> 螺旋 -> 球状 -> 波浪 -> 合影 -> 文字 -> 星环. */
   var state = { scene: 1, form: 0, name: "bro" };
+  /* opening card gate: until START is tapped the music stays silent
+     and the grains hold their scattered standby cloud — no
+     convergence, no fireworks. START flips this and all three begin
+     together (card out, music in, particles converge). */
+  var started = false;
   /* orbit-card fade, written by the scene loop, read by governLive
      above the scene split — declared here so both sides share it */
   var orbitFade = 1;
@@ -777,10 +878,10 @@
   function nextForm(f) { return FORM_ORDER[(FORM_ORDER.indexOf(f) + 1) % FORM_ORDER.length]; }
 
   /* ================= background music =================
-     用户选定的曲子 loop (3分29秒, 80kbps). 点进去就开始放:
-     try on load, and where the browser refuses unmuted autoplay the
-     first touch / click / key anywhere starts it — no prompt, no
-     banner. The top-right note toggles mute/resume. While 陈康's
+     用户选定的曲子 loop (3分29秒, 80kbps). The opening card's START
+     starts it (that tap is the required user activation); if that
+     play is refused, the first touch / click / key anywhere retries.
+     The top-right note toggles mute/resume. While 陈康's
      lightbox video is actually sounding the music ducks under his
      voice; pausing it or closing the lightbox brings it back.
      Volume sits low (the track peaks at -0.3dB) so it stays
@@ -814,6 +915,7 @@
     }, 40);
   }
   function startBgm(force) {
+    if (!started) return;   // opening card still up: START is the first sound
     if (!bgm || !bgmOn || (bgmStarting && !force)) return;
     if (!bgm.paused && !force) { bgmIcon(); return; }
     if (bgm.paused) bgm.volume = 0;   // fade in, never burst in
@@ -860,10 +962,11 @@
     bgm.addEventListener("pause", bgmIcon);
     bgm.addEventListener("error", function () { if (bgmBtn) bgmBtn.style.display = "none"; }, true);
     armBgm();
-    /* 点进去就开始放: attempt immediately on entry, not after load.
-       Where the browser refuses unmuted autoplay the promise rejects,
-       the gesture arm stays on, and the first tap / click / key
-       anywhere starts it at once — no prompt, no banner. */
+    /* Music waits for the opening card's START (that tap is also the
+       user activation browsers require); startBgm is gated on
+       `started`, so these early attempts are no-ops until then, and
+       the gesture arm stays as the fallback if that first play is
+       refused. */
     startBgm();
     window.addEventListener("load", function () { if (bgmOn && bgm.paused) startBgm(); });
     document.addEventListener("visibilitychange", function () {
@@ -934,6 +1037,33 @@
     if (!el) return;
     el.textContent = text;
     splitChars(el, ampMin, ampMax);
+  }
+
+  /* ================= opening card =================
+     点开先弹卡片: brush-script lines drifting per character like the
+     rest of the page, Parisienne START under them. Until START the
+     scene holds standby (grains scattered, no convergence, no
+     fireworks, no music — all gated on `started`); the tap closes
+     the card, starts the music and releases the convergence in one
+     gesture. Taps elsewhere on the card do nothing. */
+  var welcome = document.getElementById("welcome");
+  var startBtn = document.getElementById("startBtn");
+  splitChars(document.getElementById("welcomeLine1"), 1.4, 3.0);
+  splitChars(document.getElementById("welcomeLine2"), 1.4, 3.0);
+  if (welcome) Array.prototype.forEach.call(welcome.querySelectorAll(".ch"), function (sp) {
+    if (/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(sp.textContent)) sp.classList.add("emoji");
+  });
+  if (startBtn) {
+    try { startBtn.focus({ preventScroll: true }); } catch (err) { startBtn.focus(); }
+    startBtn.addEventListener("click", function () {
+      if (started) return;
+      started = true;
+      bgmOn = true; armBgm(); startBgm(true);   // this tap is the gesture
+      if (welcome) {
+        welcome.classList.add("bye");
+        setTimeout(function () { welcome.style.display = "none"; }, 650);
+      }
+    });
   }
 
 
@@ -2062,18 +2192,19 @@
 
   var ringPtsList = [], ringMats = [], ringGeos = [];
   var morphState = { from: 0, to: 0, progress: 1, queued: -1 };
-  /* opening convergence: on load the ring grains start scattered
-     (shader-side, from their own orbit attributes — no extra geometry,
-     nothing in front of the first frame) and stream into the ring over
-     ~1.65s; the centre 2027, orbit cards and band fade in over the
-     last stretch. Any press skips straight to the settled ring, and
-     the skipping tap itself is swallowed so it never opens a card or
-     starts a transform. Reduced motion opens on the settled ring. */
+  /* opening convergence: the ring grains start scattered (shader-side,
+     from their own orbit attributes — no extra geometry) and hold
+     that standby cloud, clock frozen, behind the opening card; START
+     releases them to stream into the ring over ~1.65s, the centre
+     2027, orbit cards and band fading in over the last stretch. Any
+     later press skips straight to the settled ring, and the skipping
+     tap itself is swallowed so it never opens a card or starts a
+     transform. Reduced motion opens on the settled ring. */
   var INTRO_DUR = 1.65;
   var introT = reduced ? INTRO_DUR : 0, introDone = reduced, introSkipTap = false;
   function finishIntro() { if (!introDone) { introDone = true; introT = INTRO_DUR; } }
   document.addEventListener("pointerdown", function (e) {
-    if (introDone) return;
+    if (introDone || !started) return;   // card up: standby, START tap must not skip the convergence it releases
     var t = e.target;
     introSkipTap = !!(t && t.closest && t.closest("#scene"));
     finishIntro();
@@ -4303,7 +4434,7 @@
     if (document.hidden) { clock.getDelta(); return; }
     var rawDt = clock.getDelta();
     var dt = Math.min(rawDt, 0.05);
-    elapsed += dt;
+    if (started) elapsed += dt;   // card up: scene clock frozen, grains hold still in standby
     watchFps(Math.min(rawDt, 0.25));
     for (var m = 0; m < animatedMats.length; m++) {
       if (animatedMats[m].uniforms && animatedMats[m].uniforms.uTime) animatedMats[m].uniforms.uTime.value = elapsed;
@@ -4348,7 +4479,7 @@
     /* opening convergence clock: real elapsed time (capped like the
        morph) so a slow frame never stretches the ceremony; the 2027 /
        orbit cards / band reveal rides the last stretch of it */
-    if (!introDone) {
+    if (!introDone && started) {   // card up: grains hold the scattered standby cloud, clock frozen
       introT += Math.min(rawDt, 0.12);
       if (introT >= INTRO_DUR) { introT = INTRO_DUR; introDone = true; }
     }
@@ -4393,7 +4524,7 @@
     var textGlow = reduced ? textAmt * 0.22
       : textAmt * (0.30 + 0.16 * Math.sin(elapsed * 1.7))
         + finaleBoost * 0.6 * (0.82 + 0.18 * Math.sin(elapsed * 3.1));
-    spinClock -= dt;   // ambient rotation: front drifts right, same sense as a rightward drag
+    if (started) spinClock -= dt;   // ambient rotation: front drifts right, same sense as a rightward drag
     if (centerHalo) {
       var breathe = 0.065 + 0.03 * Math.sin(elapsed * 2.2);   // quiet "tap me" glow on the 2027
       centerHalo.material.opacity = breathe * centerFade;
@@ -4538,7 +4669,8 @@
     if (governTick > 0.25) { governTick = 0; governLive(); }
     updateGifTextures(elapsed);
 
-    if (elapsed > nextAuto && state.scene !== 2 && faceAmt < 0.4 &&
+    if (!started) nextAuto = elapsed + (reduced ? 0.8 : 2.4);   // first rocket waits out the card + convergence
+    if (started && elapsed > nextAuto && state.scene !== 2 && faceAmt < 0.4 &&
         rockets.length + activeBursts.length < (qualityLevel >= 2 ? 3 : 5)) {
       var fx = (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 3.4);
       fx = THREE.MathUtils.clamp(fx, -viewHalfW + 0.6, viewHalfW - 0.6);
