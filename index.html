@@ -58,7 +58,7 @@
   }
   /* Home text （导航/小字栏/祝福） all sets in Zhi Mang Xing / Parisienne
      now; the v11 subset already carries every home character. The
-     film-wall title + live badges need 18 more glyphs （胶片长廊/十五帧/
+     film-wall title + live badges need 18 more glyphs （胶片长廊/十六帧/
      动态/有声…), cut as a separate unicode-range file from the full
      Zhi Mang Xing so the home download stays the 48KB v11. */
   @font-face {
@@ -66,6 +66,14 @@
     src: url("assets/c68a9d9b84.woff2") format("woff2");
     font-weight: 400; font-style: normal; font-display: swap;
     unicode-range: U+80F6,U+5ECA,U+5341,U+4E94,U+5E27,U+9996,U+5C3E,U+76F8,U+63A5,U+52A8,U+6001,U+58F0,U+70B9,U+6309,U+64AD,U+653E,U+6682,U+505C;
+  }
+  /* 六 （十六帧时光） rides in neither subset above: one-glyph file
+     cut from the full Zhi Mang Xing, same trick as 鹭 / 彧 */
+  @font-face {
+    font-family: "Zhi Mang Xing";
+    src: url("assets/fcde67b3f4.woff2") format("woff2");
+    font-weight: 400; font-style: normal; font-display: swap;
+    unicode-range: U+516D;
   }
   /* opening card （开音乐食用更美味 / 具体功能自己慢慢探索）: the 15
      glyphs the v11 subset lacks （乐/美 already ride in v11), cut the
@@ -1145,8 +1153,8 @@
   }
 
   /* ================= photo config + dynamic media =================
-     One list drives all three surfaces: the film corridor (15 cards),
-     all 15 also orbit the ring, and tapping any card opens the
+     One list drives all three surfaces: the film corridor (16 cards),
+     all 16 also orbit the ring, and tapping any card opens the
      same entry in the lightbox. To install a real photo, drop the file
      in the assets folder and set on its entry (paths written out in
      full, never built by string surgery, so the single-file export
@@ -1174,6 +1182,7 @@
   var FILM = [
     { s: 10, src: "assets/cd0b330a22.mp4", type: "video", poster: "assets/59fe39ce00.jpg", pos: "50% 42%" },
     { s: 5, src: "assets/e4698a7602.jpg", type: "image", pos: "50% 48%", from: "王源", alt: "案板上刚切开的饼" },
+    { s: 6, src: "assets/c2e39eca29.mp4", type: "video", poster: "assets/08fe4d7c33.jpg", pos: "50% 48%", alt: "四只奶蛙举着2027蜡烛跨年的视频" },
     { s: 7, src: "assets/d3d002c9d9.jpg", type: "image", pos: "50% 40%", from: "罗彧", alt: "阳光下头发特写" },
     { s: 3, src: "assets/909e534d3d.jpg", type: "image", pos: "55% 42%", from: "肖承军", alt: "夜里湖边亮灯的亭子" },
     { s: 2, src: "assets/75b919adfc.jpg", type: "image", pos: "62% 45%", from: "何亦宸", alt: "白卫衣低头看手机" },
@@ -1339,7 +1348,7 @@
   (function buildFilm() {
     var html = '<div class="film-bg"><div class="film-arc"></div></div>' +
       '<div class="film-strip" id="filmStrip"></div>' +
-      '<div class="film-title"><span>Film Corridor · 2026</span><h2>胶片长廊</h2><p>十五帧时光 · 首尾相接</p></div>';
+      '<div class="film-title"><span>Film Corridor · 2026</span><h2>胶片长廊</h2><p>十六帧时光 · 首尾相接</p></div>';
     for (var i = 0; i < FILM.length; i++) {
       var dur = (4.4 + ((i * 37) % 5) * 0.55).toFixed(2);          // per-card float period
       html += '<div class="fcard" data-i="' + i + '"><div class="float" style="animation-delay:' + (i * -0.83) + 's;animation-duration:' + dur + 's">' +
@@ -1394,7 +1403,7 @@
         ") blur(" + Math.min(0.6, Math.max(0, abs - 0.7) * 0.3).toFixed(2) + "px)";
       card.style.zIndex = String(20 - Math.round(abs * 2));
       card.style.pointerEvents = edgeFade <= 0.02 ? "none" : "auto";
-      card.style.visibility = edgeFade <= 0.02 ? "hidden" : "visible";   // 15 cards, only ~7 ever paint
+      card.style.visibility = edgeFade <= 0.02 ? "hidden" : "visible";   // 16 cards, only ~7 ever paint
     }
     var cur = ((Math.round(filmIndex) % FILM_N) + FILM_N) % FILM_N;
     for (var d = 0; d < fdots.length; d++) fdots[d].className = d === cur ? "on" : "";
@@ -3591,7 +3600,7 @@
   }
   (function buildOrbitCards() {
     var glowTex = glowTexture();
-    for (var i = 0; i < FILM.length; i++) {   // all 15 photos orbit evenly (base angle = i/15 of the circle); cards a touch smaller than the 14-card ring
+    for (var i = 0; i < FILM.length; i++) {   // all 16 frames orbit evenly (base angle = i/16 of the circle); scale below keeps the 15-card density
       var mat = new THREE.MeshBasicMaterial({ map: placeholderTexture(i), transparent: true, depthWrite: true, side: THREE.DoubleSide });
       var card = new THREE.Mesh(new THREE.PlaneGeometry(0.67, 0.506), mat);
       card.renderOrder = 5;
@@ -3634,7 +3643,7 @@
       var depthK = Math.max(0, Math.min(1, 0.5 + _w.z / (o.radius * 1.24)));
       var nearK = front * 0.55 + depthK * 0.45;        // near cards larger/brighter, far smaller/dimmer
       o.hoverK += ((hoverCard === i ? 1 : 0) - o.hoverK) * (1 - Math.exp(-10 * dt));
-      var s = (0.58 + nearK * 0.62) * (1 + o.hoverK * 0.09);
+      var s = (0.58 + nearK * 0.62) * (15 / 16) * (1 + o.hoverK * 0.09);   // 16 cards, same ring density as 15
       o.mesh.scale.set(s, s, 1);
       o.nearK = nearK;   // the live-media governor reads this: front cards may play
       o.mesh.material.opacity = (0.38 + nearK * 0.62) * orbitFade;
